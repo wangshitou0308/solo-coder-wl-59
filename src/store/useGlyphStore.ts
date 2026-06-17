@@ -52,15 +52,15 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
   activeGlyph: undefined,
 
   setCurrentGlyphId: (id) => set({ currentGlyphId: id }),
-  setActiveGlyph: (id) => set({ 
+  setActiveGlyph: (id) => set((state) => ({ 
     activeGlyphId: id,
-    activeGlyph: get().glyphs.find(g => g.id === id)
-  }),
+    activeGlyph: state.glyphs.find(g => g.id === id)
+  })),
   getCurrentGlyph: () => get().glyphs.find(g => g.id === get().currentGlyphId),
-  setGlyphs: (glyphs) => set({ 
+  setGlyphs: (glyphs) => set((state) => ({ 
     glyphs,
-    activeGlyph: glyphs.find(g => g.id === get().activeGlyphId)
-  }),
+    activeGlyph: glyphs.find(g => g.id === state.activeGlyphId)
+  })),
   setContours: (glyphId, contours) => set((state) => ({
     glyphs: state.glyphs.map(g => 
       g.id === glyphId ? { ...g, contours } : g
@@ -129,18 +129,24 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
       closed: contour?.closed ?? true,
       direction: contour?.direction || 'clockwise',
     };
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === glyphId
           ? { ...g, contours: [...g.contours, newContour] }
           : g
-      ),
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === glyphId
+          ? newGlyphs.find(g => g.id === glyphId)
+          : state.activeGlyph,
+      };
+    });
     return newContour;
   },
 
-  updateContour: (glyphId, contourId, updates) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  updateContour: (glyphId, contourId, updates) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId
         ? {
             ...g,
@@ -149,16 +155,28 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
             ),
           }
         : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
-  deleteContour: (glyphId, contourId) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  deleteContour: (glyphId, contourId) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId
         ? { ...g, contours: g.contours.filter(c => c.id !== contourId) }
         : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
   duplicateContour: (glyphId, contourId) => {
     const glyph = get().glyphs.find(g => g.id === glyphId);
@@ -169,13 +187,19 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
       id: generateId(),
       anchors: contour.anchors.map(a => ({ ...a, id: generateId() })),
     };
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === glyphId
           ? { ...g, contours: [...g.contours, newContour] }
           : g
-      ),
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === glyphId
+          ? newGlyphs.find(g => g.id === glyphId)
+          : state.activeGlyph,
+      };
+    });
   },
 
   addAnchor: (glyphId, contourId, anchor, index) => {
@@ -187,15 +211,15 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
       handleIn: anchor.handleIn,
       handleOut: anchor.handleOut,
     };
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === glyphId
           ? {
               ...g,
               contours: g.contours.map(c => {
                 if (c.id !== contourId) return c;
                 const newAnchors = [...c.anchors];
-                if (index !== undefined && index >= 0) {
+                if (index !== undefined && index >= 0 && index <= newAnchors.length) {
                   newAnchors.splice(index, 0, newAnchor);
                 } else {
                   newAnchors.push(newAnchor);
@@ -204,13 +228,19 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
               }),
             }
           : g
-      ),
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === glyphId
+          ? newGlyphs.find(g => g.id === glyphId)
+          : state.activeGlyph,
+      };
+    });
     return newAnchor;
   },
 
-  updateAnchor: (glyphId, contourId, anchorId, updates) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  updateAnchor: (glyphId, contourId, anchorId, updates) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId
         ? {
             ...g,
@@ -226,11 +256,17 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
             ),
           }
         : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
-  deleteAnchor: (glyphId, contourId, anchorId) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  deleteAnchor: (glyphId, contourId, anchorId) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId
         ? {
             ...g,
@@ -241,8 +277,14 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
             ),
           }
         : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
   moveAnchor: (glyphId, contourId, anchorId, delta) => {
     const state = get();
@@ -251,8 +293,8 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
     const anchor = contour?.anchors.find(a => a.id === anchorId);
     if (!anchor) return;
 
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === glyphId
           ? {
               ...g,
@@ -286,12 +328,18 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
               ),
             }
           : g
-      ),
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === glyphId
+          ? newGlyphs.find(g => g.id === glyphId)
+          : state.activeGlyph,
+      };
+    });
   },
 
-  moveHandle: (glyphId, contourId, anchorId, handleType, delta) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  moveHandle: (glyphId, contourId, anchorId, handleType, delta) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId
         ? {
             ...g,
@@ -336,13 +384,19 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
             ),
           }
         : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
   cycleAnchorType: (glyphId, contourId, anchorId) => {
     const types: AnchorType[] = ['corner', 'smooth', 'asymmetric'];
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === glyphId
           ? {
               ...g,
@@ -375,25 +429,41 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
               ),
             }
           : g
-      ),
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === glyphId
+          ? newGlyphs.find(g => g.id === glyphId)
+          : state.activeGlyph,
+      };
+    });
   },
 
-  updateGlyphWidth: (glyphId, width) => set((state) => ({
-    glyphs: state.glyphs.map(g =>
+  updateGlyphWidth: (glyphId, width) => set((state) => {
+    const newGlyphs = state.glyphs.map(g =>
       g.id === glyphId ? { ...g, width } : g
-    ),
-  })),
+    );
+    return {
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
+    };
+  }),
 
   deleteSelected: () => set((state) => {
     const { selectedContours, activeGlyphId } = state;
     if (!activeGlyphId || selectedContours.length === 0) return state;
+    const newGlyphs = state.glyphs.map(g =>
+      g.id === activeGlyphId
+        ? { ...g, contours: g.contours.filter(c => !selectedContours.includes(c.id)) }
+        : g
+    );
     return {
-      glyphs: state.glyphs.map(g =>
-        g.id === activeGlyphId
-          ? { ...g, contours: g.contours.filter(c => !selectedContours.includes(c.id)) }
-          : g
-      ),
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === activeGlyphId
+        ? newGlyphs.find(g => g.id === activeGlyphId)
+        : state.activeGlyph,
       selectedContours: [],
     };
   }),
@@ -410,12 +480,16 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
         id: generateId(),
         anchors: c.anchors.map(a => ({ ...a, id: generateId() })),
       }));
+    const newGlyphs = state.glyphs.map(g =>
+      g.id === activeGlyphId
+        ? { ...g, contours: [...g.contours, ...newContours] }
+        : g
+    );
     return {
-      glyphs: state.glyphs.map(g =>
-        g.id === activeGlyphId
-          ? { ...g, contours: [...g.contours, ...newContours] }
-          : g
-      ),
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === activeGlyphId
+        ? newGlyphs.find(g => g.id === activeGlyphId)
+        : state.activeGlyph,
       selectedContours: newContours.map(c => c.id),
     };
   }),
@@ -423,48 +497,57 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
   nudgeSelected: (delta) => set((state) => {
     const { selectedContours, activeGlyphId } = state;
     if (!activeGlyphId || selectedContours.length === 0) return state;
+    const newGlyphs = state.glyphs.map(g =>
+      g.id === activeGlyphId
+        ? {
+            ...g,
+            contours: g.contours.map(c => {
+              if (!selectedContours.includes(c.id)) return c;
+              return {
+                ...c,
+                anchors: c.anchors.map(a => ({
+                  ...a,
+                  x: a.x + delta.x,
+                  y: a.y + delta.y,
+                  handleIn: a.handleIn ? { x: a.handleIn.x + delta.x, y: a.handleIn.y + delta.y } : undefined,
+                  handleOut: a.handleOut ? { x: a.handleOut.x + delta.x, y: a.handleOut.y + delta.y } : undefined,
+                })),
+              };
+            }),
+          }
+        : g
+    );
     return {
-      glyphs: state.glyphs.map(g =>
-        g.id === activeGlyphId
-          ? {
-              ...g,
-              contours: g.contours.map(c => {
-                if (!selectedContours.includes(c.id)) return c;
-                return {
-                  ...c,
-                  anchors: c.anchors.map(a => ({
-                    ...a,
-                    x: a.x + delta.x,
-                    y: a.y + delta.y,
-                    handleIn: a.handleIn ? { x: a.handleIn.x + delta.x, y: a.handleIn.y + delta.y } : undefined,
-                    handleOut: a.handleOut ? { x: a.handleOut.x + delta.x, y: a.handleOut.y + delta.y } : undefined,
-                  })),
-                };
-              }),
-            }
-          : g
-      ),
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === activeGlyphId
+        ? newGlyphs.find(g => g.id === activeGlyphId)
+        : state.activeGlyph,
     };
   }),
 
   deleteSelectedAnchors: () => set((state) => {
     const selection = useAppStore.getState().selection;
     if (!selection?.glyphId || !selection.anchorIds) return state;
+    const glyphId = selection.glyphId;
+    const newGlyphs = state.glyphs.map(g =>
+      g.id === glyphId
+        ? {
+            ...g,
+            contours: g.contours.map(c => {
+              if (c.id !== selection.contourId) return c;
+              return {
+                ...c,
+                anchors: c.anchors.filter(a => !selection.anchorIds!.includes(a.id)),
+              };
+            }),
+          }
+        : g
+    );
     return {
-      glyphs: state.glyphs.map(g =>
-        g.id === selection.glyphId
-          ? {
-              ...g,
-              contours: g.contours.map(c => {
-                if (c.id !== selection.contourId) return c;
-                return {
-                  ...c,
-                  anchors: c.anchors.filter(a => !selection.anchorIds!.includes(a.id)),
-                };
-              }),
-            }
-          : g
-      ),
+      glyphs: newGlyphs,
+      activeGlyph: state.activeGlyphId === glyphId
+        ? newGlyphs.find(g => g.id === glyphId)
+        : state.activeGlyph,
     };
   }),
 
@@ -476,8 +559,8 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
     if (!glyph) return;
     const contours = glyph.contours.filter(c => selectedContours.includes(c.id));
     const result = performBooleanOperation(contours, operation);
-    set((state) => ({
-      glyphs: state.glyphs.map(g =>
+    set((state) => {
+      const newGlyphs = state.glyphs.map(g =>
         g.id === activeGlyphId
           ? {
               ...g,
@@ -487,9 +570,15 @@ export const useGlyphStore = create<GlyphState>((set, get) => ({
               ],
             }
           : g
-      ),
-      selectedContours: [result.id],
-    }));
+      );
+      return {
+        glyphs: newGlyphs,
+        activeGlyph: state.activeGlyphId === activeGlyphId
+          ? newGlyphs.find(g => g.id === activeGlyphId)
+          : state.activeGlyph,
+        selectedContours: [result.id],
+      };
+    });
   },
 }));
 

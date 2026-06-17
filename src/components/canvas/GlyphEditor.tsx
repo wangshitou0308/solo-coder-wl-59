@@ -39,6 +39,7 @@ export function GlyphEditor() {
   const containerRef = useRef<HTMLDivElement>(null);
   const {
     activeTool,
+    setActiveTool,
     canvasState,
     setCanvasState,
     renderOptions,
@@ -1210,27 +1211,32 @@ export function GlyphEditor() {
     (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
-      switch (e.key.toLowerCase()) {
+      const key = e.key.toLowerCase();
+      const isModifier = e.ctrlKey || e.metaKey;
+
+      if (key === 'a' && isModifier) {
+        e.preventDefault();
+        const allAnchorIds = activeGlyph?.contours?.flatMap((c) => c.anchors.map((a) => a.id)) || [];
+        const allContourIds = activeGlyph?.contours?.map((c) => c.id) || [];
+        setSelection({ glyphId: activeGlyphId!, anchorIds: allAnchorIds });
+        setSelectedContourIds(allContourIds);
+        return;
+      }
+
+      if (isModifier || e.shiftKey) return;
+
+      switch (key) {
         case 'v':
-          setCanvasState({ ...canvasState, activeTool: 'select' });
+          setActiveTool('select');
           break;
         case 'p':
-          setCanvasState({ ...canvasState, activeTool: 'pen' });
+          setActiveTool('pen');
           break;
         case 'h':
-          setCanvasState({ ...canvasState, activeTool: 'hand' });
+          setActiveTool('hand');
           break;
         case 'z':
-          setCanvasState({ ...canvasState, activeTool: 'zoom' as any });
-          break;
-        case 'a':
-          if (e.ctrlKey || e.metaKey) {
-            e.preventDefault();
-            const allAnchorIds = activeGlyph?.contours?.flatMap((c) => c.anchors.map((a) => a.id)) || [];
-            const allContourIds = activeGlyph?.contours?.map((c) => c.id) || [];
-            setSelection({ glyphId: activeGlyphId!, anchorIds: allAnchorIds });
-            setSelectedContourIds(allContourIds);
-          }
+          setActiveTool('zoom' as any);
           break;
         case 'escape':
           setSelection({ glyphId: activeGlyphId!, anchorIds: [] });
@@ -1245,7 +1251,7 @@ export function GlyphEditor() {
           break;
       }
     },
-    [canvasState, setCanvasState, selection, setSelection, setSelectedContourIds, activeGlyph, activeGlyphId, pushUndo]
+    [setActiveTool, selection, setSelection, setSelectedContourIds, activeGlyph, activeGlyphId, pushUndo]
   );
 
   useEffect(() => {
