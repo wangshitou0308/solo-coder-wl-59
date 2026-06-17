@@ -1,0 +1,175 @@
+@import './styles/theme.css';
+@import './styles/animations.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .content-auto {
+    content-visibility: auto;
+  }
+  
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .font-mono-ui {
+    font-family: var(--font-mono);
+  }
+  
+  .font-sans-ui {
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-3 py-1.5 rounded-sm border border-[var(--color-border)] 
+           bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)]
+           hover:bg-[var(--color-bg-hover)] hover:border-[var(--color-border-light)]
+           active:bg-[var(--color-bg-active)]
+           transition-all duration-100
+           disabled:opacity-50 disabled:cursor-not-allowed
+           flex items-center justify-center gap-1.5
+           text-xs font-medium;
+  }
+  
+  .btn-primary {
+    @apply bg-[var(--color-accent-blue)] text-[var(--color-bg-primary)]
+           border-[var(--color-accent-blue)]
+           hover:bg-[#00b8e0] hover:border-[#00b8e0]
+           active:bg-[#009cc4];
+  }
+  
+  .btn-danger {
+    @apply bg-[var(--color-error)] text-white
+           border-[var(--color-error)]
+           hover:bg-[#dc2626] hover:border-[#dc2626];
+  }
+  
+  .btn-ghost {
+    @apply bg-transparent border-transparent
+           hover:bg-[var(--color-bg-hover)];
+  }
+  
+  .btn-icon {
+    @apply p-1.5 rounded-sm
+           hover:bg-[var(--color-bg-hover)]
+           active:bg-[var(--color-bg-active)]
+           transition-colors duration-100
+           flex items-center justify-center;
+  }
+  
+  .btn-icon-active {
+    @apply bg-[var(--color-accent-blue)] text-[var(--color-bg-primary)]
+           hover:bg-[var(--color-accent-blue)];
+  }
+  
+  .panel {
+    @apply bg-[var(--color-bg-secondary)] border border-[var(--color-border)];
+  }
+  
+  .panel-header {
+    @apply px-3 py-2 border-b border-[var(--color-border)]
+           flex items-center justify-between
+           text-xs font-medium text-[var(--color-text-secondary)]
+           uppercase tracking-wider;
+  }
+  
+  .panel-content {
+    @apply p-3;
+  }
+  
+  .input {
+    @apply w-full px-2 py-1.5 text-xs
+           bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]
+           rounded-sm
+           focus:outline-none focus:border-[var(--color-accent-blue)]
+           transition-colors duration-100;
+  }
+  
+  .input-label {
+    @apply block text-xs text-[var(--color-text-secondary)] mb-1;
+  }
+  
+  .slider-container {
+    @apply flex items-center gap-2;
+  }
+  
+  .slider-label {
+    @apply text-xs text-[var(--color-text-secondary)] min-w-[60px];
+  }
+  
+  .slider-value {
+    @apply text-xs text-[var(--color-accent-blue)] min-w-[50px] text-right
+           font-mono tabular-nums;
+  }
+  
+  .slider {
+    @apply flex-1 h-1;
+  }
+  
+  .divider {
+    @apply h-px bg-[var(--color-border)] my-2;
+  }
+  
+  .tooltip {
+    @apply absolute z-50 px-2 py-1 text-xs
+           bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]
+           rounded-sm shadow-lg
+           pointer-events-none;
+  }
+  
+  .context-menu {
+    @apply absolute z-50 min-w-[160px] py-1
+           bg-[var(--color-bg-secondary)] border border-[var(--color-border)]
+           rounded-sm shadow-lg;
+  }
+  
+  .context-menu-item {
+    @apply px-3 py-1.5 text-xs cursor-pointer
+           hover:bg-[var(--color-bg-hover)]
+           flex items-center gap-2;
+  }
+  
+  .context-menu-divider {
+    @apply h-px bg-[var(--color-border)] my-1 mx-2;
+  }
+  
+  .badge {
+    @apply inline-flex items-center px-1.5 py-0.5
+           text-[10px] font-medium rounded-sm
+           bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)];
+  }
+  
+  .badge-accent {
+    @apply bg-[var(--color-accent-blue)] text-[var(--color-bg-primary)];
+  }
+  
+  .resizer {
+    @apply bg-transparent hover:bg-[var(--color-accent-blue)]
+           transition-colors duration-150
+           z-10;
+  }
+  
+  .resizer-horizontal {
+    @apply w-1 cursor-col-resize;
+  }
+  
+  .resizer-vertical {
+    @apply h-1 cursor-row-resize;
+  }
+}
